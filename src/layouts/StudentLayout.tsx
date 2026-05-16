@@ -38,7 +38,7 @@ export default function StudentLayout() {
         </div>
       </header>
 
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 overflow-hidden pb-16 md:pb-0">
         <aside className="w-60 bg-white border-r border-gray-200 hidden md:flex flex-col shrink-0">
           <nav className="p-4 flex flex-col gap-1 flex-1 overflow-y-auto">
             {navItems.map((item) => {
@@ -60,7 +60,28 @@ export default function StudentLayout() {
           </nav>
         </aside>
 
-        <main className="flex-1 overflow-y-auto p-6 flex flex-col gap-5">
+        {/* Bottom Navigation for Mobile */}
+        <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex md:hidden overflow-x-auto no-scrollbar z-20 h-16 items-center justify-around flex-nowrap min-w-full">
+          {navItems.map((item) => {
+            const isActive = location.pathname === item.path;
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.name}
+                to={item.path}
+                className={`flex flex-col items-center justify-center min-w-[70px] h-full transition-colors flex-shrink-0 relative ${
+                  isActive ? 'text-blue-600' : 'text-gray-500'
+                }`}
+              >
+                <Icon className="w-5 h-5 mb-1" />
+                <span className="text-[10px] font-medium whitespace-nowrap px-2">{item.name}</span>
+                {isActive && <div className="absolute top-0 w-8 h-0.5 bg-blue-600 rounded-full" />}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 flex flex-col gap-5">
           <Outlet />
         </main>
       </div>
