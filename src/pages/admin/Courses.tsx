@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import React from 'react';
 import { useStore } from '../../lib/store';
 import { Trash2, Plus, BookOpen, Pencil } from 'lucide-react';
 import { format } from 'date-fns';

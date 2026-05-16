@@ -1,4 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
+import React from 'react';
 import { useStore } from '../../lib/store';
 import { Plus, ArrowLeft, Trash2, FileText, CheckCircle, Sparkles, Pencil } from 'lucide-react';
 import { useState } from 'react';

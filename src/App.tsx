@@ -1,4 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import React from 'react';
 import { StoreProvider, useStore } from './lib/store';
 import Login from './pages/Login';
 import AdminLayout from './layouts/AdminLayout';
@@ -11,6 +12,7 @@ import AdminCourseDetail from './pages/admin/CourseDetail';
 import Settings from './pages/admin/Settings';
 import AdminCertificates from './pages/admin/Certificates';
 import AdminJournal from './pages/admin/Journal';
+import AdminSubmissions from './pages/admin/Submissions';
 import StudentDashboard from './pages/student/Dashboard';
 import CourseView from './pages/student/CourseView';
 import LessonView from './pages/student/LessonView';
@@ -47,6 +49,7 @@ function MainRoutes() {
         <Route path="courses/:id" element={<AdminCourseDetail />} />
         <Route path="certificates" element={<AdminCertificates />} />
         <Route path="journal" element={<AdminJournal />} />
+        <Route path="submissions" element={<AdminSubmissions />} />
         <Route path="settings" element={<Settings />} />
       </Route>
 

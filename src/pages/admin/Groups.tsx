@@ -1,11 +1,15 @@
 import { useState } from 'react';
+import React from 'react';
 import { useStore } from '../../lib/store';
-import { Trash2, Plus, Users } from 'lucide-react';
+import { Trash2, Plus, Users, Pencil, X } from 'lucide-react';
 import { format } from 'date-fns';
+import { Group } from '../../lib/types';
 
 export default function Groups() {
-  const { groups, addGroup, deleteGroup } = useStore();
+  const { groups, addGroup, deleteGroup, updateGroup } = useStore();
   const [newGroupName, setNewGroupName] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -17,6 +21,20 @@ export default function Groups() {
       });
       setNewGroupName('');
     }
+  };
+
+  const handleUpdate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingId && editName.trim()) {
+      updateGroup(editingId, { name: editName.trim() });
+      setEditingId(null);
+      setEditName('');
+    }
+  };
+
+  const startEdit = (group: Group) => {
+    setEditingId(group.id);
+    setEditName(group.name);
   };
 
   return (
@@ -63,19 +81,42 @@ export default function Groups() {
               {groups.map((group) => (
                 <tr key={group.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-4 py-3 text-sm border-b border-gray-50 font-medium text-gray-900">
-                    {group.name}
+                    {editingId === group.id ? (
+                      <form onSubmit={handleUpdate} className="flex gap-2">
+                        <input
+                          type="text"
+                          value={editName}
+                          onChange={(e) => setEditName(e.target.value)}
+                          className="flex-1 px-2 py-1 text-sm border border-blue-400 rounded outline-none"
+                          autoFocus
+                        />
+                        <button type="submit" className="text-green-600 hover:text-green-700">Saqlash</button>
+                        <button type="button" onClick={() => setEditingId(null)} className="text-gray-400 hover:text-gray-600"><X className="w-4 h-4"/></button>
+                      </form>
+                    ) : (
+                      group.name
+                    )}
                   </td>
                   <td className="px-4 py-3 text-sm border-b border-gray-50 text-gray-600">
                     {format(new Date(group.createdAt), 'dd.MM.yyyy HH:mm')}
                   </td>
                   <td className="px-4 py-3 text-sm border-b border-gray-50 text-right">
-                    <button
-                      onClick={() => deleteGroup(group.id)}
-                      className="text-red-500 hover:text-red-700 font-medium cursor-pointer"
-                      title="O'chirish"
-                    >
-                      O'chirish
-                    </button>
+                    <div className="flex justify-end gap-2">
+                      <button
+                        onClick={() => startEdit(group)}
+                        className="p-1 px-2 bg-blue-50 text-blue-600 rounded-md hover:bg-blue-100 transition-colors"
+                        title="Tahrirlash"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => deleteGroup(group.id)}
+                        className="p-1 px-2 bg-red-50 text-red-600 rounded-md hover:bg-red-100 transition-colors"
+                        title="O'chirish"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

@@ -1,12 +1,14 @@
 import { useState } from 'react';
+import React from 'react';
 import { useStore } from '../../lib/store';
-import { Trash2, Plus, UsersRound, Eye, EyeOff } from 'lucide-react';
+import { Trash2, Plus, UsersRound, Eye, EyeOff, Pencil } from 'lucide-react';
 import { format } from 'date-fns';
 import { User } from '../../lib/types';
 
 export default function Students() {
-  const { users, groups, addStudent, deleteStudent } = useStore();
+  const { users, groups, addStudent, deleteStudent, updateStudent } = useStore();
   const [showModal, setShowModal] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [fullName, setFullName] = useState('');
   const [groupId, setGroupId] = useState('');
   const [showPwd, setShowPwd] = useState<Record<string, boolean>>({});
@@ -28,6 +30,20 @@ export default function Students() {
     return pwd;
   };
 
+  const openAddModal = () => {
+    setEditingId(null);
+    setFullName('');
+    setGroupId('');
+    setShowModal(true);
+  };
+
+  const openEditModal = (student: User) => {
+    setEditingId(student.id);
+    setFullName(student.fullName);
+    setGroupId(student.groupId || '');
+    setShowModal(true);
+  };
+
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!groupId) {
@@ -35,18 +51,23 @@ export default function Students() {
       return;
     }
     
-    const newStudent: User = {
-      id: 'student-' + Date.now(),
-      fullName,
-      groupId,
-      role: 'student',
-      username: generateLogin(),
-      password: generatePassword(),
-      createdAt: new Date().toISOString()
-    };
+    if (editingId) {
+      updateStudent(editingId, { fullName, groupId });
+    } else {
+      const newStudent: User = {
+        id: 'student-' + Date.now(),
+        fullName,
+        groupId,
+        role: 'student',
+        username: generateLogin(),
+        password: generatePassword(),
+        createdAt: new Date().toISOString()
+      };
+      addStudent(newStudent);
+    }
     
-    addStudent(newStudent);
     setShowModal(false);
+    setEditingId(null);
     setFullName('');
     setGroupId('');
   };
@@ -60,7 +81,7 @@ export default function Students() {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Talabalar Ro'yxati</h1>
         <button
-          onClick={() => setShowModal(true)}
+          onClick={openAddModal}
           className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2"
         >
           <Plus className="w-4 h-4" />
@@ -113,13 +134,21 @@ export default function Students() {
                       </div>
                     </td>
                     <td className="px-4 py-3 text-sm border-b border-gray-50 text-right">
-                      <button
-                        onClick={() => deleteStudent(student.id)}
-                        className="text-red-500 hover:text-red-700 font-medium cursor-pointer"
-                        title="O'chirish"
-                      >
-                        O'chirish
-                      </button>
+                      <div className="flex justify-end gap-2">
+                        <button 
+                          onClick={() => openEditModal(student)}
+                          className="p-1 px-2 bg-blue-50 text-blue-600 rounded-md hover:bg-blue-100 transition-colors"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => deleteStudent(student.id)}
+                          className="p-1 px-2 bg-red-50 text-red-600 rounded-md hover:bg-red-100 transition-colors"
+                          title="O'chirish"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -147,7 +176,7 @@ export default function Students() {
       {showModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-2xl shadow-2xl p-6 w-[400px]">
-            <h3 className="text-lg font-bold mb-4">Yangi talaba qo'shish</h3>
+            <h3 className="text-lg font-bold mb-4">{editingId ? 'Talaba ma\'lumotlarini tahrirlash' : 'Yangi talaba qo\'shish'}</h3>
             <form onSubmit={handleCreate} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-gray-500 uppercase mb-1">F.I.SH</label>
@@ -175,13 +204,15 @@ export default function Students() {
                 </select>
               </div>
               
-              <div className="bg-gray-50 p-4 rounded-lg border border-dashed border-gray-300 mt-4">
-                <p className="text-xs text-gray-500 mb-1">Tizim tomonidan avtomatik beriladi:</p>
-                <div className="flex justify-between">
-                  <span className="text-sm font-mono text-gray-700">Login: avtomatik</span>
-                  <span className="text-sm font-mono text-gray-700">Parol: avtomatik</span>
+              {!editingId && (
+                <div className="bg-gray-50 p-4 rounded-lg border border-dashed border-gray-300 mt-4">
+                  <p className="text-xs text-gray-500 mb-1">Tizim tomonidan avtomatik beriladi:</p>
+                  <div className="flex justify-between">
+                    <span className="text-sm font-mono text-gray-700">Login: avtomatik</span>
+                    <span className="text-sm font-mono text-gray-700">Parol: avtomatik</span>
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div className="flex gap-2 mt-6">
                 <button

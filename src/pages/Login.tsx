@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import React from 'react';
 import { useStore } from '../lib/store';
 import { useNavigate } from 'react-router-dom';
 import { BookOpen } from 'lucide-react';

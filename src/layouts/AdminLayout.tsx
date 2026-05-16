@@ -1,6 +1,6 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useStore } from '../lib/store';
-import { LogOut, LayoutDashboard, Users, BookOpen, Settings, UsersRound, Award, BarChart2 } from 'lucide-react';
+import { LogOut, LayoutDashboard, Users, BookOpen, Settings, UsersRound, Award, BarChart2, CheckCircle } from 'lucide-react';
 import InfoCarousel from '../components/InfoCarousel';
 
 export default function AdminLayout() {
@@ -14,6 +14,7 @@ export default function AdminLayout() {
     { name: 'Darslar', path: '/admin/courses', icon: BookOpen },
     { name: 'Sertifikatlar', path: '/admin/certificates', icon: Award },
     { name: 'Jurnal', path: '/admin/journal', icon: BarChart2 },
+    { name: 'Topshiriqlar', path: '/admin/submissions', icon: CheckCircle },
     { name: 'Sozlamalar', path: '/admin/settings', icon: Settings },
   ];
 

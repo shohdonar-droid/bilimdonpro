@@ -4,7 +4,7 @@ import { ArrowLeft, PlayCircle, FileText, CheckCircle, Award } from 'lucide-reac
 
 export default function CourseView() {
   const { id } = useParams();
-  const { courses, lessons, tasks, tests, testSubmissions, currentUser } = useStore();
+  const { courses, lessons, tasks, tests, testSubmissions, taskSubmissions, currentUser } = useStore();
 
   const course = courses.find(c => c.id === id);
 
@@ -74,24 +74,34 @@ export default function CourseView() {
           <section>
             <h3 className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4">Vazifalar</h3>
             <div className="flex flex-col gap-3">
-              {courseTasks.map((task) => (
-                <Link
-                  key={task.id}
-                  to={`/student/course/${course.id}/task/${task.id}`}
-                  className="flex items-center justify-between p-5 bg-white border border-gray-100 rounded-xl hover:border-gray-300 hover:shadow-md transition group"
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 bg-gray-50 rounded-lg flex items-center justify-center text-gray-400 group-hover:text-amber-500 transition-colors shrink-0">
-                       <FileText className="w-5 h-5" />
+              {courseTasks.map((task) => {
+                const sub = taskSubmissions.find(s => s.taskId === task.id && s.studentId === currentUser?.id);
+                return (
+                  <Link
+                    key={task.id}
+                    to={`/student/course/${course.id}/task/${task.id}`}
+                    className="flex items-center justify-between p-5 bg-white border border-gray-100 rounded-xl hover:border-gray-300 hover:shadow-md transition group"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors shrink-0 ${sub ? 'bg-emerald-50 text-emerald-600' : 'bg-gray-50 text-gray-400 group-hover:text-amber-500'}`}>
+                         {sub ? <CheckCircle className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
+                      </div>
+                      <div>
+                         <span className="font-bold text-gray-900 block">{task.title}</span>
+                         <div className="flex gap-2">
+                           <span className="text-xs text-gray-500 font-medium tracking-wide">Maksimal: {task.maxScore} ball</span>
+                           {sub && (
+                             <span className={`text-xs font-bold ${sub.status === 'graded' ? 'text-blue-600' : 'text-amber-600'}`}>
+                               • {sub.status === 'graded' ? `${sub.score} ball` : 'Tekshirilmoqda'}
+                             </span>
+                           )}
+                         </div>
+                      </div>
                     </div>
-                    <div>
-                       <span className="font-bold text-gray-900 block">{task.title}</span>
-                       <span className="text-xs text-gray-500 font-medium tracking-wide">Maksimal: {task.maxScore} ball</span>
-                    </div>
-                  </div>
-                  <ChevronRightIcon className="w-5 h-5 text-gray-300 group-hover:text-gray-500 transition-colors" />
-                </Link>
-              ))}
+                    <ChevronRightIcon className="w-5 h-5 text-gray-300 group-hover:text-gray-500 transition-colors" />
+                  </Link>
+                );
+              })}
               {courseTasks.length === 0 && <div className="p-6 border border-dashed border-gray-200 rounded-xl text-center text-gray-500 text-sm bg-gray-50/50">Vazifalar qo'shilmagan</div>}
             </div>
           </section>

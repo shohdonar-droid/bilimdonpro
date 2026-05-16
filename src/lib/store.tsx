@@ -44,6 +44,7 @@ interface StoreContextType extends AppState {
   logout: () => void;
   updateSettings: (settings: AppSettings) => void;
   addGroup: (group: Group) => void;
+  updateGroup: (id: string, partial: Partial<Group>) => void;
   deleteGroup: (id: string) => void;
   addStudent: (user: User) => void;
   updateStudent: (id: string, user: Partial<User>) => void;
@@ -126,6 +127,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const updateSettings = (settings: AppSettings) => updateState({ settings });
   const addGroup = (group: Group) => updateState({ groups: [...state.groups, group] });
+  const updateGroup = (id: string, partial: Partial<Group>) => 
+    updateState({ groups: state.groups.map((g) => g.id === id ? { ...g, ...partial } : g) });
   const deleteGroup = (id: string) => updateState({ groups: state.groups.filter((g) => g.id !== id) });
   
   const addStudent = (user: User) => updateState({ users: [...state.users, user] });
@@ -160,7 +163,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   return (
     <StoreContext.Provider value={{
       ...state,
-      login, logout, updateSettings, addGroup, deleteGroup,
+      login, logout, updateSettings, addGroup, updateGroup, deleteGroup,
       addStudent, updateStudent, deleteStudent, 
       addCourse, updateCourse, deleteCourse,
       addLesson, updateLesson, deleteLesson, 

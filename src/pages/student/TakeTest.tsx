@@ -1,4 +1,5 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import React from 'react';
 import { useStore } from '../../lib/store';
 import { ArrowLeft, CheckCircle, RefreshCcw } from 'lucide-react';
 import { useState, useEffect } from 'react';
